@@ -1045,7 +1045,7 @@
                         Margin="{StaticResource Margin4}"
                         ColumnDefinitions="Auto,Auto,Auto"
                         DockPanel.Dock="Top"
-                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
 
                         <TextBlock
                             Grid.Row="2"
@@ -1177,38 +1177,113 @@
                             Grid.Column="0"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
+                            Text="{x:Static resx:ResUI.TbSettingsTunAppDirect}" />
+                        <TextBox
+                            x:Name="txtTunAppDirect"
+                            Grid.Row="10"
+                            Grid.Column="1"
+                            Width="200"
+                            MaxHeight="140"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            AcceptsReturn="True"
+                            Classes="TextArea"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Grid.Row="10"
+                            Grid.Column="2"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
+                            Text="{x:Static resx:ResUI.TbSettingsTunAppTip}"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock
+                            Grid.Row="11"
+                            Grid.Column="0"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
+                            Text="{x:Static resx:ResUI.TbSettingsTunAppProxy}" />
+                        <TextBox
+                            x:Name="txtTunAppProxy"
+                            Grid.Row="11"
+                            Grid.Column="1"
+                            Width="200"
+                            MaxHeight="140"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            AcceptsReturn="True"
+                            Classes="TextArea"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Grid.Row="11"
+                            Grid.Column="2"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
+                            Text="{x:Static resx:ResUI.TbSettingsTunAppTip}"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock
+                            Grid.Row="12"
+                            Grid.Column="0"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
+                            Text="{x:Static resx:ResUI.TbSettingsTunAppBlock}" />
+                        <TextBox
+                            x:Name="txtTunAppBlock"
+                            Grid.Row="12"
+                            Grid.Column="1"
+                            Width="200"
+                            MaxHeight="140"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            AcceptsReturn="True"
+                            Classes="TextArea"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Grid.Row="12"
+                            Grid.Column="2"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
+                            Text="{x:Static resx:ResUI.TbSettingsTunAppTip}"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock
+                            Grid.Row="13"
+                            Grid.Column="0"
+                            Margin="{StaticResource Margin4}"
+                            VerticalAlignment="Center"
                             Text="{x:Static resx:ResUI.TbIpv4Address}" />
                         <ComboBox
                             x:Name="cmbIpv4Address"
-                            Grid.Row="10"
+                            Grid.Row="13"
                             Grid.Column="1"
                             Width="200"
                             Margin="{StaticResource Margin4}"
                             HorizontalAlignment="Left" />
 
                         <TextBlock
-                            Grid.Row="11"
+                            Grid.Row="14"
                             Grid.Column="0"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
                             Text="{x:Static resx:ResUI.TbIpv6Address}" />
                         <ComboBox
                             x:Name="cmbIpv6Address"
-                            Grid.Row="11"
+                            Grid.Row="14"
                             Grid.Column="1"
                             Width="200"
                             Margin="{StaticResource Margin4}"
                             HorizontalAlignment="Left" />
 
                         <TextBlock
-                            Grid.Row="12"
+                            Grid.Row="15"
                             Grid.Column="0"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
                             Text="{x:Static resx:ResUI.TbSettingsTunDnsMode}" />
                         <ComboBox
                             x:Name="cmbDnsMode"
-                            Grid.Row="12"
+                            Grid.Row="15"
                             Grid.Column="1"
                             Width="200"
                             Margin="{StaticResource Margin4}"

@@ -1,4 +1,4 @@
-name: Build v2rayN Extended (Windows x64)
+name: Build v2rayN Extended (Windows, Linux, macOS)
 
 on:
   workflow_dispatch:
@@ -14,7 +14,8 @@ permissions:
   contents: write
 
 jobs:
-  build-win-x64:
+  build-windows:
+    name: Windows x64
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -27,11 +28,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Run Singbox CoreConfig tests
-        run: dotnet run --project v2rayN/ServiceLib.Tests/ServiceLib.Tests.csproj -- --treenode-filter "/*/*/CoreConfigSingboxTunTests/*"
+      - name: Run Tests
+        run: dotnet run --project v2rayN/ServiceLib.Tests/ServiceLib.Tests.csproj -- --treenode-filter "/*/*/CoreConfigSingboxTunTests/*|/*/*/HttpRequestHeadersHelperTests/*"
 
-      - name: Publish SingleFile Self-Contained (win-x64)
+      - name: Publish Windows x64
         run: |
+          New-Item -ItemType Directory -Path publish-out/v2rayN-windows-64 -Force | Out-Null
+          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r win-x64 --self-contained true -p:PublishTrimmed=true -o publish-out/v2rayN-windows-64
           dotnet publish v2rayN/v2rayN.Windows/v2rayN.Windows.csproj `
             -c Release `
             -r win-x64 `
@@ -41,27 +44,124 @@ jobs:
             -p:EnableCompressionInSingleFile=true `
             -p:DebugType=none `
             -p:DebugSymbols=false `
-            -o publish-out
-          Copy-Item publish-out/v2rayN.exe publish-out/v2rayN-extended-win-x64.exe
-          New-Item -ItemType Directory -Path publish-out/v2rayN-windows-64 -Force | Out-Null
-          Copy-Item publish-out/v2rayN.exe publish-out/v2rayN-windows-64/v2rayN.exe
+            -o publish-out/v2rayN-windows-64
+          Get-ChildItem publish-out/v2rayN-windows-64 -Filter "*.pdb" | Remove-Item -Force
+          Copy-Item publish-out/v2rayN-windows-64/v2rayN.exe publish-out/v2rayN-extended-win-x64.exe
           Push-Location publish-out
           7z a -tzip v2rayN-windows-64.zip v2rayN-windows-64
           Pop-Location
 
-      - name: Upload artifact
+      - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2rayN-extended-win-x64
+          name: release-windows-64
           path: |
             publish-out/v2rayN-windows-64.zip
             publish-out/v2rayN-extended-win-x64.exe
 
-      - name: Create GitHub Release on tag
-        if: startsWith(github.ref, 'refs/tags/')
+  build-linux:
+    name: Linux ${{ matrix.arch }}
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish Linux ${{ matrix.arch }}
+        shell: bash
+        run: |
+          ARCH_LABEL="${{ matrix.arch == 'x64' && '64' || 'arm64' }}"
+          OUT_DIR="publish-out/v2rayN-linux-${ARCH_LABEL}"
+          mkdir -p "$OUT_DIR"
+          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r "linux-${{ matrix.arch }}" --self-contained true -p:PublishTrimmed=true -o "$OUT_DIR"
+          dotnet publish v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj \
+            -c Release \
+            -r "linux-${{ matrix.arch }}" \
+            --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:EnableCompressionInSingleFile=true \
+            -p:DebugType=none \
+            -p:DebugSymbols=false \
+            -o "$OUT_DIR"
+          find "$OUT_DIR" -type f \( -name '*.pdb' -o -name '*.dbg' -o -name '*.debug' \) -delete
+          cd publish-out
+          zip -r -q "v2rayN-linux-${ARCH_LABEL}.zip" "v2rayN-linux-${ARCH_LABEL}"
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-${{ matrix.arch }}
+          path: publish-out/v2rayN-linux-*.zip
+
+  build-macos:
+    name: macOS ${{ matrix.arch }}
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish macOS ${{ matrix.arch }}
+        shell: bash
+        run: |
+          ARCH_LABEL="${{ matrix.arch == 'x64' && '64' || 'arm64' }}"
+          OUT_DIR="publish-out/v2rayN-macos-${ARCH_LABEL}"
+          mkdir -p "$OUT_DIR"
+          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r "osx-${{ matrix.arch }}" --self-contained true -p:PublishTrimmed=true -o "$OUT_DIR"
+          dotnet publish v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj \
+            -c Release \
+            -r "osx-${{ matrix.arch }}" \
+            --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:EnableCompressionInSingleFile=true \
+            -p:DebugType=none \
+            -p:DebugSymbols=false \
+            -o "$OUT_DIR"
+          find "$OUT_DIR" -type f -name '*.pdb' -delete
+          find "$OUT_DIR" -name '*.dSYM' -exec rm -rf {} +
+          cd publish-out
+          zip -r -q "v2rayN-macos-${ARCH_LABEL}.zip" "v2rayN-macos-${ARCH_LABEL}"
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-${{ matrix.arch }}
+          path: publish-out/v2rayN-macos-*.zip
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-linux, build-macos]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            publish-out/v2rayN-windows-64.zip
-            publish-out/v2rayN-extended-win-x64.exe
+          files: release-files/*
           generate_release_notes: true

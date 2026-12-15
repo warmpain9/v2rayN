@@ -247,6 +247,23 @@
                             Text="{x:Static resx:ResUI.SubRequestHeadersTips}"
                             TextWrapping="Wrap" />
                     </StackPanel>
+
+                    <TextBlock
+                        Grid.Row="10"
+                        Grid.Column="0"
+                        Margin="{StaticResource Margin4}"
+                        VerticalAlignment="Center"
+                        Text="{x:Static resx:ResUI.LvSendHwid}" />
+                    <StackPanel Grid.Row="10" Grid.Column="1">
+                        <ToggleSwitch
+                            x:Name="togSendHwid"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+                        <TextBlock
+                            Margin="{StaticResource Margin4}"
+                            Text="{x:Static resx:ResUI.SubSendHwidTips}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                 </Grid>
 
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
