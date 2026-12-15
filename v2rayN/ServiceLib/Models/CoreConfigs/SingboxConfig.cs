@@ -69,9 +69,11 @@ public class Rule4Sbox
     public List<string>? domain_regex { get; set; }
     public List<string>? geoip { get; set; }
     public List<string>? ip_cidr { get; set; }
+    public int? ip_version { get; set; }
     public List<string>? source_ip_cidr { get; set; }
     public List<string>? process_name { get; set; }
     public List<string>? process_path { get; set; }
+    public List<string>? process_path_regex { get; set; }
     public List<string>? rule_set { get; set; }
     public List<Rule4Sbox>? rules { get; set; }
     public string? action { get; set; }
@@ -234,7 +236,7 @@ public class Transport4Sbox
     public string? type { get; set; }
     public object? host { get; set; }
     public string? path { get; set; }
-    public Headers4Sbox? headers { get; set; }
+    public object? headers { get; set; }
 
     public string? service_name { get; set; }
     public string? idle_timeout { get; set; }
@@ -242,6 +244,30 @@ public class Transport4Sbox
     public bool? permit_without_stream { get; set; }
     public int? max_early_data { get; set; }
     public string? early_data_header_name { get; set; }
+
+    // xhttp (sing-box-extended)
+    public string? mode { get; set; }
+    public bool? no_grpc_header { get; set; }
+    public bool? no_sse_header { get; set; }
+    public object? x_padding_bytes { get; set; }
+    public bool? x_padding_obfs_mode { get; set; }
+    public string? x_padding_key { get; set; }
+    public string? x_padding_header { get; set; }
+    public string? x_padding_placement { get; set; }
+    public string? x_padding_method { get; set; }
+    public string? uplink_http_method { get; set; }
+    public string? session_placement { get; set; }
+    public string? session_key { get; set; }
+    public string? seq_placement { get; set; }
+    public string? seq_key { get; set; }
+    public string? uplink_data_placement { get; set; }
+    public string? uplink_data_key { get; set; }
+    public object? sc_max_each_post_bytes { get; set; }
+    public object? sc_min_posts_interval_ms { get; set; }
+    public long? sc_max_buffered_posts { get; set; }
+    public object? sc_stream_up_server_secs { get; set; }
+    public int? server_max_header_bytes { get; set; }
+    public JsonNode? xmux { get; set; }
 }
 
 public class Headers4Sbox

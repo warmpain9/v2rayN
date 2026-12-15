@@ -493,6 +493,8 @@ public class Utils
 
         return strategy switch
         {
+            "UseIPv4" => "ipv4_only",
+            "UseIPv6" => "ipv6_only",
             _ when strategy.StartsWith("UseIPv6") => "prefer_ipv6",
             _ when strategy.StartsWith("UseIP") => "prefer_ipv4",
             _ when strategy.StartsWith("ForceIPv6") => "ipv6_only",

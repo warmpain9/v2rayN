@@ -654,7 +654,7 @@ public class Global
         { ECoreType.v2fly, "v2fly/v2ray-core" },
         { ECoreType.v2fly_v5, "v2fly/v2ray-core" },
         { ECoreType.Xray, "XTLS/Xray-core" },
-        { ECoreType.sing_box, "SagerNet/sing-box" },
+        { ECoreType.sing_box, "shtorm-7/sing-box-extended" },
         { ECoreType.mihomo, "MetaCubeX/mihomo" },
         { ECoreType.hysteria, "apernet/hysteria" },
         { ECoreType.hysteria2, "apernet/hysteria" },

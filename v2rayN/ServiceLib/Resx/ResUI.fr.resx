@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1766,5 +1766,47 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="menuNewUpdate" xml:space="preserve">
     <value>Nouvelle MAJ</value>
+  </data>
+  <data name="TbTunAppsAddFolder" xml:space="preserve">
+    <value>Ajouter un dossier</value>
+  </data>
+  <data name="TbSettingsTunAppsTip" xml:space="preserve">
+    <value>Router des applications spécifiques (.exe ou dossiers) en mode TUN (Proxy / Direct / Block)</value>
+  </data>
+  <data name="TbTunAppsAdd" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="TbTunAppsRemove" xml:space="preserve">
+    <value>Supprimer la sélection</value>
+  </data>
+  <data name="TbTunAppsClear" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="TbTunAppsAddFile" xml:space="preserve">
+    <value>Ajouter .exe</value>
+  </data>
+  <data name="TbSettingsTunAppsBtn" xml:space="preserve">
+    <value>Configurer...</value>
+  </data>
+  <data name="TbSettingsTunApps" xml:space="preserve">
+    <value>Applications</value>
+  </data>
+  <data name="TbTunAppsTitle" xml:space="preserve">
+    <value>Applications (TUN)</value>
+  </data>
+  <data name="TbTunAppsManualTip" xml:space="preserve">
+    <value>Chemins vers .exe, dossiers ou noms de processus (un par ligne)</value>
+  </data>
+  <data name="TbSettingsTunAppTip" xml:space="preserve">
+    <value>Un par ligne ou séparés par des virgules (chemin .exe, dossier ou nom de processus).</value>
+  </data>
+  <data name="TbSettingsTunAppDirect" xml:space="preserve">
+    <value>Applications (Direct)</value>
+  </data>
+  <data name="TbSettingsTunAppProxy" xml:space="preserve">
+    <value>Applications (Proxy)</value>
+  </data>
+  <data name="TbSettingsTunAppBlock" xml:space="preserve">
+    <value>Applications (Block)</value>
   </data>
 </root>

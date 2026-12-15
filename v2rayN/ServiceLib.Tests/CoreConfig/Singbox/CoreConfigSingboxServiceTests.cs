@@ -751,4 +751,132 @@ public class CoreConfigSingboxServiceTests
         await proxyOutbound.method.Should().BeEqualTo("aes-128-gcm");
         await proxyOutbound.password.Should().BeEqualTo("custom_password");
     }
+
+    [Test]
+    public async Task GenerateClientConfigContent_TunAppRules_ShouldGenerateProcessPathRegexAndName()
+    {
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        config.TunModeItem.EnableTun = true;
+        config.TunModeItem.AppProxy = [@"C:\Apps\Telegram\Telegram.exe", @"D:\Games\"];
+        config.TunModeItem.AppDirect = ["chrome.exe", "steam"];
+        config.TunModeItem.AppBlock = [@"C:\Blocked\tracker.exe"];
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var node = CoreConfigTestFactory.CreateVmessNode(ECoreType.sing_box);
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box) with
+        {
+            IsTunEnabled = true,
+            IsWindows = true,
+        };
+
+        var result = new CoreConfigSingboxService(context).GenerateClientConfigContent();
+
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        var cfg = JsonUtils.Deserialize<SingboxConfig>(result.Data!.ToString())!;
+
+        var proxyRule = cfg.route.rules.FirstOrDefault(r => r.outbound == Global.ProxyTag && r.process_path_regex != null);
+        await proxyRule.Should().NotBeNull();
+        await proxyRule!.process_path_regex!.Count.Should().BeEqualTo(2);
+
+        var directRule = cfg.route.rules.FirstOrDefault(r => r.outbound == Global.DirectTag && r.process_path_regex != null);
+        await directRule.Should().NotBeNull();
+        await directRule!.process_path_regex!.Should().Contain(@"(?i)(^|[\\/])chrome\.exe$");
+        await directRule.process_path_regex.Should().Contain(@"(?i)(^|[\\/])steam(\.exe)?$");
+
+        var blockRule = cfg.route.rules.FirstOrDefault(r => r.action == "reject" && r.process_path_regex != null);
+        await blockRule.Should().NotBeNull();
+        await blockRule!.process_path_regex!.Count.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    public async Task GenerateClientConfigContent_DirectUseIPv4WithTunIPv6_ShouldBlockDirectAAAAAndRejectDirectIPv6()
+    {
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        config.TunModeItem.EnableTun = true;
+        config.TunModeItem.EnableIPv6Address = true;
+        config.TunModeItem.AppDirect = ["steam.exe"];
+        config.TunModeItem.AppProxy = ["discord.exe"];
+        config.SimpleDNSItem.Strategy4Freedom = "UseIPv4";
+        config.SimpleDNSItem.Strategy4Proxy = "UseIPv4v6";
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var routing = new RoutingItem
+        {
+            Id = "r-direct-ipv4",
+            Enabled = true,
+            RuleSet = JsonUtils.Serialize(new List<RulesItem>
+            {
+                new()
+                {
+                    Enabled = true,
+                    OutboundTag = Global.DirectTag,
+                    Domain = ["geosite:microsoft", "domain:example.ru"],
+                }
+            }),
+        };
+
+        var node = CoreConfigTestFactory.CreateVmessNode(ECoreType.sing_box);
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box) with
+        {
+            IsTunEnabled = true,
+            IsWindows = true,
+            RoutingItem = routing,
+        };
+
+        var result = new CoreConfigSingboxService(context).GenerateClientConfigContent();
+
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        var cfg = JsonUtils.Deserialize<SingboxConfig>(result.Data!.ToString())!;
+
+        var directOutbound = cfg.outbounds.First(o => o.tag == Global.DirectTag);
+        await directOutbound.domain_resolver!.strategy.Should().BeEqualTo("ipv4_only");
+
+        var steamRegex = @"(?i)(^|[\\/])steam\.exe$";
+        var discordRegex = @"(?i)(^|[\\/])discord\.exe$";
+
+        var dnsRules = cfg.dns.rules;
+        var steamAaaaIdx = dnsRules.FindIndex(r =>
+            r.action == "predefined" && r.rcode == "NOERROR" && r.query_type?.Contains(28) == true
+            && r.process_path_regex?.Contains(steamRegex) == true);
+        var steamDirectIdx = dnsRules.FindIndex(r =>
+            r.server == "direct-dns-1" && r.process_path_regex?.Contains(steamRegex) == true);
+        await steamAaaaIdx.Should().BeGreaterThanOrEqualTo(0);
+        await steamDirectIdx.Should().BeGreaterThan(steamAaaaIdx);
+
+        var discordDnsRule = dnsRules.FirstOrDefault(r =>
+            r.server == "remote-dns-1" && r.process_path_regex?.Contains(discordRegex) == true);
+        await discordDnsRule.Should().NotBeNull();
+
+        var directDomainAaaaIdx = dnsRules.FindIndex(r =>
+            r.action == "predefined" && r.rcode == "NOERROR" && r.query_type?.Contains(28) == true
+            && r.rule_set?.Contains("geosite-microsoft") == true
+            && r.domain_suffix?.Contains("example.ru") == true);
+        await directDomainAaaaIdx.Should().BeGreaterThanOrEqualTo(0);
+
+        // Final DNS is remote-dns-1, so there must be no global catch-all AAAA block
+        var globalAaaaBlock = dnsRules.Any(r =>
+            r.action == "predefined" && r.rcode == "NOERROR" && r.query_type?.Contains(28) == true
+            && r.process_path_regex is null && r.clash_mode is null && r.rule_set is null
+            && r.domain is null && r.domain_suffix is null && r.domain_keyword is null && r.domain_regex is null);
+        await globalAaaaBlock.Should().BeFalse();
+
+        var routeRules = cfg.route.rules;
+        var steamRejectV6Idx = routeRules.FindIndex(r =>
+            r.ip_version == 6 && r.action == "reject" && r.process_path_regex?.Contains(steamRegex) == true);
+        var steamRouteDirectIdx = routeRules.FindIndex(r =>
+            r.outbound == Global.DirectTag && r.process_path_regex?.Contains(steamRegex) == true);
+        await steamRejectV6Idx.Should().BeGreaterThanOrEqualTo(0);
+        await steamRouteDirectIdx.Should().BeGreaterThan(steamRejectV6Idx);
+
+        var domainRejectV6Idx = routeRules.FindIndex(r =>
+            r.ip_version == 6 && r.action == "reject"
+            && r.rule_set?.Contains("geosite-microsoft") == true
+            && r.domain_suffix?.Contains("example.ru") == true);
+        var domainDirectIdx = routeRules.FindIndex(r =>
+            r.outbound == Global.DirectTag
+            && r.rule_set?.Contains("geosite-microsoft") == true
+            && r.domain_suffix?.Contains("example.ru") == true);
+        await domainRejectV6Idx.Should().BeGreaterThanOrEqualTo(0);
+        await domainDirectIdx.Should().BeGreaterThan(domainRejectV6Idx);
+    }
 }

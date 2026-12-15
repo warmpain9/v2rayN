@@ -100,6 +100,9 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
     [Reactive] public partial string TunRouteExcludeAddress { get; set; }
     [Reactive] public partial string TunIPv4Address { get; set; }
     [Reactive] public partial string TunIPv6Address { get; set; }
+    [Reactive] public partial string TunAppProxy { get; set; }
+    [Reactive] public partial string TunAppDirect { get; set; }
+    [Reactive] public partial string TunAppBlock { get; set; }
 
     #endregion Tun mode
 
@@ -225,6 +228,9 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
         TunRouteExcludeAddress = Utils.List2String(_config.TunModeItem.RouteExcludeAddress, true);
         TunIPv4Address = _config.TunModeItem.IPv4Address;
         TunIPv6Address = _config.TunModeItem.IPv6Address;
+        TunAppProxy = string.Join(Environment.NewLine, _config.TunModeItem.AppProxy ?? []);
+        TunAppDirect = string.Join(Environment.NewLine, _config.TunModeItem.AppDirect ?? []);
+        TunAppBlock = string.Join(Environment.NewLine, _config.TunModeItem.AppBlock ?? []);
 
         #endregion Tun mode
 
@@ -398,6 +404,9 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
         _config.TunModeItem.RouteExcludeAddress = Utils.String2List(TunRouteExcludeAddress);
         _config.TunModeItem.IPv4Address = TunIPv4Address;
         _config.TunModeItem.IPv6Address = TunIPv6Address;
+        _config.TunModeItem.AppProxy = ParseTunAppList(TunAppProxy);
+        _config.TunModeItem.AppDirect = ParseTunAppList(TunAppDirect);
+        _config.TunModeItem.AppBlock = ParseTunAppList(TunAppBlock);
 
         //coreType
         await SaveCoreType();
@@ -466,5 +475,22 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
             item.CoreType = Enum.Parse<ECoreType>(type);
         }
         await Task.CompletedTask;
+    }
+
+    private static List<string>? ParseTunAppList(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var list = text
+            .Split(['\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => s.Trim().Trim('"').Trim())
+            .Where(s => !string.IsNullOrEmpty(s))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        return list.Count > 0 ? list : null;
     }
 }

@@ -5417,5 +5417,89 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("UpgradeAppNotExistTip", resourceCulture);
             }
         }
+
+        public static string TbSettingsTunApps {
+            get {
+                return ResourceManager.GetString("TbSettingsTunApps", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppsBtn {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppsBtn", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppsTip {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppsTip", resourceCulture);
+            }
+        }
+
+        public static string TbTunAppsTitle {
+            get {
+                return ResourceManager.GetString("TbTunAppsTitle", resourceCulture);
+            }
+        }
+
+        public static string TbTunAppsAddFile {
+            get {
+                return ResourceManager.GetString("TbTunAppsAddFile", resourceCulture);
+            }
+        }
+
+        public static string TbTunAppsAddFolder {
+            get {
+                return ResourceManager.GetString("TbTunAppsAddFolder", resourceCulture);
+            }
+        }
+
+        public static string TbTunAppsRemove {
+            get {
+                return ResourceManager.GetString("TbTunAppsRemove", resourceCulture);
+            }
+        }
+
+        public static string TbTunAppsClear {
+            get {
+                return ResourceManager.GetString("TbTunAppsClear", resourceCulture);
+            }
+        }
+
+        public static string TbTunAppsAdd {
+            get {
+                return ResourceManager.GetString("TbTunAppsAdd", resourceCulture);
+            }
+        }
+
+        public static string TbTunAppsManualTip {
+            get {
+                return ResourceManager.GetString("TbTunAppsManualTip", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppDirect {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppDirect", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppProxy {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppProxy", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppBlock {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppBlock", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppTip {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppTip", resourceCulture);
+            }
+        }
     }
 }
