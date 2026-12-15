@@ -4,7 +4,6 @@ public class WindowBase<TViewModel> : ReactiveWindow<TViewModel> where TViewMode
 {
     public WindowBase()
     {
-        DisplayRefreshRateHelper.Attach(this);
         Loaded += OnLoaded;
     }
 
