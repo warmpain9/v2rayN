@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1802,5 +1802,17 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="TransportPathTip6" xml:space="preserve">
     <value>XDRIVE távoli mappa</value>
+  </data>
+  <data name="TbSettingsTunAppTip" xml:space="preserve">
+    <value>Soronként egy vagy vesszővel elválasztva (.exe útvonal, mappa vagy folyamatnév).</value>
+  </data>
+  <data name="TbSettingsTunAppDirect" xml:space="preserve">
+    <value>Alkalmazások (Direct)</value>
+  </data>
+  <data name="TbSettingsTunAppProxy" xml:space="preserve">
+    <value>Alkalmazások (Proxy)</value>
+  </data>
+  <data name="TbSettingsTunAppBlock" xml:space="preserve">
+    <value>Alkalmazások (Block)</value>
   </data>
 </root>

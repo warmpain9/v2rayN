@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -2037,5 +2037,17 @@
   </data>
   <data name="MsgRemoveInsecureServerResult" xml:space="preserve">
     <value>已移除 {0} 个不安全的配置</value>
+  </data>
+  <data name="TbSettingsTunAppTip" xml:space="preserve">
+    <value>每行一个或用逗号分隔（.exe 路径、文件夹或进程名）。</value>
+  </data>
+  <data name="TbSettingsTunAppDirect" xml:space="preserve">
+    <value>应用程序 (Direct)</value>
+  </data>
+  <data name="TbSettingsTunAppProxy" xml:space="preserve">
+    <value>应用程序 (Proxy)</value>
+  </data>
+  <data name="TbSettingsTunAppBlock" xml:space="preserve">
+    <value>应用程序 (Block)</value>
   </data>
 </root>

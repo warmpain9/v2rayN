@@ -146,6 +146,9 @@ public class TunModeItem
     public List<string>? RouteExcludeAddress { get; set; }
     public string IPv4Address { get; set; }
     public string IPv6Address { get; set; }
+    public List<string>? AppProxy { get; set; }
+    public List<string>? AppDirect { get; set; }
+    public List<string>? AppBlock { get; set; }
 }
 
 public class SpeedTestItem

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1985,5 +1985,17 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgCheckUpdateViaGitRefsFailed" xml:space="preserve">
     <value>git references برای {0} در دسترس نیست</value>
+  </data>
+  <data name="TbSettingsTunAppTip" xml:space="preserve">
+    <value>هر خط یک مورد یا با کاما جدا شده (مسیر .exe، پوشه یا نام فرآیند).</value>
+  </data>
+  <data name="TbSettingsTunAppDirect" xml:space="preserve">
+    <value>برنامه‌ها (Direct)</value>
+  </data>
+  <data name="TbSettingsTunAppProxy" xml:space="preserve">
+    <value>برنامه‌ها (Proxy)</value>
+  </data>
+  <data name="TbSettingsTunAppBlock" xml:space="preserve">
+    <value>برنامه‌ها (Block)</value>
   </data>
 </root>

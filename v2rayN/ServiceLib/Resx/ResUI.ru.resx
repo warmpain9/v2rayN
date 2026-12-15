@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -2042,5 +2042,17 @@
   </data>
   <data name="MsgRemoveInsecureServerResult" xml:space="preserve">
     <value>Удалено небезопасных конфигураций: {0}</value>
+  </data>
+  <data name="TbSettingsTunAppTip" xml:space="preserve">
+    <value>По одному на строку или через запятую (путь к .exe, папка или имя процесса).</value>
+  </data>
+  <data name="TbSettingsTunAppDirect" xml:space="preserve">
+    <value>Приложения (Direct)</value>
+  </data>
+  <data name="TbSettingsTunAppProxy" xml:space="preserve">
+    <value>Приложения (Proxy)</value>
+  </data>
+  <data name="TbSettingsTunAppBlock" xml:space="preserve">
+    <value>Приложения (Block)</value>
   </data>
 </root>

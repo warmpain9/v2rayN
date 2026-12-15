@@ -31,7 +31,6 @@
     </Window.Resources>
 
     <materialDesign:DialogHost
-        materialDesign:TransitionAssist.DisableTransitions="True"
         CloseOnClickAway="True"
         Identifier="RootDialog"
         SnackbarMessageQueue="{Binding ElementName=MainSnackbar, Path=MessageQueue}"

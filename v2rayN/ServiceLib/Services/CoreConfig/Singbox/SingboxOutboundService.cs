@@ -462,6 +462,10 @@ public partial class CoreConfigSingboxService
                 insecure = _node.GetAllowInsecure(),
                 alpn = _node.GetAlpn(),
             };
+            if (_node.GetNetwork() == nameof(ETransport.xhttp) && (tls.alpn == null || tls.alpn.Count == 0))
+            {
+                tls.alpn = ["h2", "http/1.1"];
+            }
             if (_config.CoreBasicItem.EnableFragment == true)
             {
                 tls.fragment = true;
@@ -528,8 +532,7 @@ public partial class CoreConfigSingboxService
                         transport.path = transportExtra.Path.NullIfEmpty();
                         if (!useragentValue.IsNullOrEmpty())
                         {
-                            transport.headers ??= new();
-                            transport.headers.UserAgent = useragentValue;
+                            transport.headers = new Headers4Sbox { UserAgent = useragentValue };
                         }
                     }
                     break;
@@ -563,17 +566,18 @@ public partial class CoreConfigSingboxService
                     }
 
                     transport.path = wsPath.NullIfEmpty();
-                    if (transportExtra.Host.IsNotEmpty())
+                    if (transportExtra.Host.IsNotEmpty() || !useragentValue.IsNullOrEmpty())
                     {
-                        transport.headers = new()
+                        var wsHeaders = new Headers4Sbox();
+                        if (transportExtra.Host.IsNotEmpty())
                         {
-                            Host = transportExtra.Host
-                        };
-                    }
-                    if (!useragentValue.IsNullOrEmpty())
-                    {
-                        transport.headers ??= new();
-                        transport.headers.UserAgent = useragentValue;
+                            wsHeaders.Host = transportExtra.Host;
+                        }
+                        if (!useragentValue.IsNullOrEmpty())
+                        {
+                            wsHeaders.UserAgent = useragentValue;
+                        }
+                        transport.headers = wsHeaders;
                     }
                     break;
 
@@ -583,10 +587,86 @@ public partial class CoreConfigSingboxService
                     transport.host = transportExtra.Host.NullIfEmpty();
                     if (!useragentValue.IsNullOrEmpty())
                     {
-                        transport.headers ??= new();
-                        transport.headers.UserAgent = useragentValue;
+                        transport.headers = new Headers4Sbox { UserAgent = useragentValue };
                     }
 
+                    break;
+
+                case nameof(ETransport.xhttp):
+                    transport.type = nameof(ETransport.xhttp);
+                    transport.host = transportExtra.Host.NullIfEmpty();
+                    transport.path = transportExtra.Path.NullIfEmpty();
+                    transport.mode = transportExtra.XhttpMode.NullIfEmpty() ?? Global.DefaultXhttpMode;
+
+                    var xhttpHeaders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    if (!transportExtra.XhttpExtra.IsNullOrEmpty()
+                        && JsonUtils.ParseJson(transportExtra.XhttpExtra) is JsonObject extraObj)
+                    {
+                        if (extraObj["headers"] is JsonObject hdrObj)
+                        {
+                            foreach (var kv in hdrObj)
+                            {
+                                var val = kv.Value?.ToString();
+                                if (!string.IsNullOrEmpty(val))
+                                {
+                                    xhttpHeaders[kv.Key] = val;
+                                }
+                            }
+                        }
+
+                        if (extraObj["noGRPCHeader"] is JsonValue noGrpc && noGrpc.TryGetValue<bool>(out var bNoGrpc))
+                            transport.no_grpc_header = bNoGrpc;
+                        if (extraObj["noSSEHeader"] is JsonValue noSse && noSse.TryGetValue<bool>(out var bNoSse))
+                            transport.no_sse_header = bNoSse;
+                        if (extraObj["xPaddingBytes"] is not null)
+                            transport.x_padding_bytes = FormatXhttpRange(extraObj["xPaddingBytes"]);
+                        if (extraObj["xPaddingObfsMode"] is JsonValue padObfs && padObfs.TryGetValue<bool>(out var bPadObfs))
+                            transport.x_padding_obfs_mode = bPadObfs;
+                        if (extraObj["xPaddingKey"] is not null)
+                            transport.x_padding_key = extraObj["xPaddingKey"]!.ToString();
+                        if (extraObj["xPaddingHeader"] is not null)
+                            transport.x_padding_header = extraObj["xPaddingHeader"]!.ToString();
+                        if (extraObj["xPaddingPlacement"] is not null)
+                            transport.x_padding_placement = extraObj["xPaddingPlacement"]!.ToString();
+                        if (extraObj["xPaddingMethod"] is not null)
+                            transport.x_padding_method = extraObj["xPaddingMethod"]!.ToString();
+                        if (extraObj["uplinkHTTPMethod"] is not null)
+                            transport.uplink_http_method = extraObj["uplinkHTTPMethod"]!.ToString();
+                        if (extraObj["sessionPlacement"] is not null)
+                            transport.session_placement = extraObj["sessionPlacement"]!.ToString();
+                        if (extraObj["sessionKey"] is not null)
+                            transport.session_key = extraObj["sessionKey"]!.ToString();
+                        if (extraObj["seqPlacement"] is not null)
+                            transport.seq_placement = extraObj["seqPlacement"]!.ToString();
+                        if (extraObj["seqKey"] is not null)
+                            transport.seq_key = extraObj["seqKey"]!.ToString();
+                        if (extraObj["uplinkDataPlacement"] is not null)
+                            transport.uplink_data_placement = extraObj["uplinkDataPlacement"]!.ToString();
+                        if (extraObj["uplinkDataKey"] is not null)
+                            transport.uplink_data_key = extraObj["uplinkDataKey"]!.ToString();
+                        if (extraObj["scMaxEachPostBytes"] is not null)
+                            transport.sc_max_each_post_bytes = FormatXhttpRange(extraObj["scMaxEachPostBytes"]);
+                        if (extraObj["scMinPostsIntervalMs"] is not null)
+                            transport.sc_min_posts_interval_ms = FormatXhttpRange(extraObj["scMinPostsIntervalMs"]);
+                        if (extraObj["scMaxBufferedPosts"] is JsonValue maxBuf && maxBuf.TryGetValue<long>(out var lMaxBuf))
+                            transport.sc_max_buffered_posts = lMaxBuf;
+                        if (extraObj["scStreamUpServerSecs"] is not null)
+                            transport.sc_stream_up_server_secs = FormatXhttpRange(extraObj["scStreamUpServerSecs"]);
+                        if (extraObj["serverMaxHeaderBytes"] is JsonValue maxHdr && maxHdr.TryGetValue<int>(out var iMaxHdr))
+                            transport.server_max_header_bytes = iMaxHdr;
+                        if (extraObj["xmux"] is JsonObject xmuxObj)
+                            transport.xmux = xmuxObj.DeepClone();
+                    }
+
+                    if (!useragentValue.IsNullOrEmpty() && !xhttpHeaders.ContainsKey("User-Agent"))
+                    {
+                        xhttpHeaders["User-Agent"] = useragentValue;
+                    }
+
+                    if (xhttpHeaders.Count > 0)
+                    {
+                        transport.headers = xhttpHeaders;
+                    }
                     break;
 
                 case nameof(ETransport.grpc):
@@ -609,6 +689,19 @@ public partial class CoreConfigSingboxService
         {
             Logging.SaveLog(_tag, ex);
         }
+    }
+
+    private static string? FormatXhttpRange(JsonNode? node)
+    {
+        if (node is null)
+        {
+            return null;
+        }
+        if (node is JsonObject obj && obj["from"] is not null && obj["to"] is not null)
+        {
+            return $"{obj["from"]}-{obj["to"]}";
+        }
+        return node.ToString();
     }
 
     private List<Outbound4Sbox> BuildSelectorOutbounds(List<string> proxyTags, string baseTagName = Global.ProxyTag)

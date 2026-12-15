@@ -156,8 +156,13 @@ public partial class CoreConfigSingboxService
     private void GenDnsRules()
     {
         var simpleDnsItem = context.SimpleDnsItem;
+        var isDirectIpv4Only = IsDirectIpv4Only();
         _coreConfig.dns ??= new Dns4Sbox();
         _coreConfig.dns.rules ??= [];
+        var directDnsList = _coreConfig.dns.servers
+            .Where(s => s.tag?.StartsWith(Global.SingboxDirectDNSTagPrefix) == true).ToList();
+        var remoteDnsList = _coreConfig.dns.servers
+            .Where(s => s.tag?.StartsWith(Global.SingboxRemoteDNSTagPrefix) == true).ToList();
 
         _coreConfig.dns.rules.Add(new()
         {
@@ -180,12 +185,22 @@ public partial class CoreConfigSingboxService
                 server = Global.SingboxRemoteDNSTag,
                 clash_mode = nameof(ERuleMode.Global),
             },
-            new Rule4Sbox
-            {
-                server = Global.SingboxDirectDNSTag,
-                clash_mode = nameof(ERuleMode.Direct),
-            },
         ]);
+        if (isDirectIpv4Only)
+        {
+            _coreConfig.dns.rules.Add(new()
+            {
+                query_type = [28],
+                clash_mode = nameof(ERuleMode.Direct),
+                action = "predefined",
+                rcode = "NOERROR",
+            });
+        }
+        _coreConfig.dns.rules.Add(new()
+        {
+            server = Global.SingboxDirectDNSTag,
+            clash_mode = nameof(ERuleMode.Direct),
+        });
 
         foreach (var kvp in Utils.ParseHostsToDictionary(simpleDnsItem.Hosts))
         {
@@ -261,6 +276,28 @@ public partial class CoreConfigSingboxService
             });
         }
 
+        if (context.IsTunEnabled)
+        {
+            var directAppRegexes = BuildTunAppRegexes(_config.TunModeItem.AppDirect);
+            if (directAppRegexes.Count > 0 && directDnsList.Count > 0)
+            {
+                if (isDirectIpv4Only)
+                {
+                    _coreConfig.dns.rules.Add(new()
+                    {
+                        query_type = [28],
+                        process_path_regex = [.. directAppRegexes],
+                        action = "predefined",
+                        rcode = "NOERROR",
+                    });
+                }
+                AddRules(
+                    new Rule4Sbox { process_path_regex = directAppRegexes },
+                    new RulesItem { Id = "tun-app-direct", Enabled = true },
+                    directDnsList);
+            }
+        }
+
         if (simpleDnsItem.FakeIP == true && simpleDnsItem.GlobalFakeIp != false)
         {
             var fakeipFilterRule =
@@ -295,16 +332,23 @@ public partial class CoreConfigSingboxService
             });
         }
 
+        if (context.IsTunEnabled)
+        {
+            var proxyAppRegexes = BuildTunAppRegexes(_config.TunModeItem.AppProxy);
+            if (proxyAppRegexes.Count > 0 && remoteDnsList.Count > 0)
+            {
+                AddRules(
+                    new Rule4Sbox { process_path_regex = proxyAppRegexes },
+                    new RulesItem { Id = "tun-app-proxy", Enabled = true },
+                    remoteDnsList);
+            }
+        }
+
         var routing = context.RoutingItem;
         if (routing == null)
         {
             return;
         }
-
-        var directDnsList = _coreConfig.dns.servers
-            .Where(s => s.tag?.StartsWith(Global.SingboxDirectDNSTagPrefix) == true).ToList();
-        var remoteDnsList = _coreConfig.dns.servers
-            .Where(s => s.tag?.StartsWith(Global.SingboxRemoteDNSTagPrefix) == true).ToList();
 
         var rules = JsonUtils.Deserialize<List<RulesItem>>(routing.RuleSet) ?? [];
         var expectedIPCidr = new HashSet<string>();
@@ -359,6 +403,15 @@ public partial class CoreConfigSingboxService
 
             if (item.OutboundTag == Global.DirectTag)
             {
+                if (isDirectIpv4Only)
+                {
+                    var blockAaaaRule = JsonUtils.DeepCopy(rule);
+                    blockAaaaRule.query_type = [28];
+                    blockAaaaRule.action = "predefined";
+                    blockAaaaRule.rcode = "NOERROR";
+                    _coreConfig.dns.rules.Add(blockAaaaRule);
+                }
+
                 Rule4Sbox? rule4ExpectedIPs = null;
 
                 if (expectedIPsRegions.Count > 0 && rule.geosite?.Count > 0 && !regionName.IsNullOrEmpty())
@@ -457,6 +510,15 @@ public partial class CoreConfigSingboxService
             Id = $"final-{Utils.GetGuid(false)}",
             Enabled = true,
         };
+        if (useDirectDns && isDirectIpv4Only && simpleDnsItem.BlockAAAAQuery != true)
+        {
+            _coreConfig.dns.rules.Add(new()
+            {
+                query_type = [28],
+                action = "predefined",
+                rcode = "NOERROR",
+            });
+        }
         AddRules(new(), tempRuleItem, useDirectDns ? directDnsList : remoteDnsList);
         return;
 

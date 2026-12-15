@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1985,5 +1985,17 @@
   </data>
   <data name="MsgCheckUpdateViaGitRefsFailed" xml:space="preserve">
     <value>مراجع git لـ {0} غير متاحة</value>
+  </data>
+  <data name="TbSettingsTunAppTip" xml:space="preserve">
+    <value>واحد في كل سطر أو مفصولة بفواصل (مسار .exe أو مجلد أو اسم العملية).</value>
+  </data>
+  <data name="TbSettingsTunAppDirect" xml:space="preserve">
+    <value>التطبيقات (Direct)</value>
+  </data>
+  <data name="TbSettingsTunAppProxy" xml:space="preserve">
+    <value>التطبيقات (Proxy)</value>
+  </data>
+  <data name="TbSettingsTunAppBlock" xml:space="preserve">
+    <value>التطبيقات (Block)</value>
   </data>
 </root>

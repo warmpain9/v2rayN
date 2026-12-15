@@ -12,9 +12,9 @@ public record NodeValidatorResult(List<string> Errors, List<string> Warnings)
 
 public class NodeValidator
 {
-    // Static validator rules
+    // Static validator rules (xhttp allowed for sing-box-extended)
     private static readonly HashSet<string> SingboxUnsupportedTransports =
-        [nameof(ETransport.kcp), nameof(ETransport.xhttp), nameof(ETransport.xdrive)];
+        [nameof(ETransport.kcp), nameof(ETransport.xdrive)];
 
     private static readonly HashSet<EConfigType> SingboxTransportSupportedProtocols =
         [EConfigType.VMess, EConfigType.VLESS, EConfigType.Trojan, EConfigType.Shadowsocks];

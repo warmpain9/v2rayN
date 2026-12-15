@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1931,5 +1931,17 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
   </data>
   <data name="TransportPathTip6" xml:space="preserve">
     <value>XDRIVE uzaqdakı qovluq</value>
+  </data>
+  <data name="TbSettingsTunAppTip" xml:space="preserve">
+    <value>Hər sətirdə bir və ya vergüllə ayrılmış (.exe yolu, qovluq və ya proses adı).</value>
+  </data>
+  <data name="TbSettingsTunAppDirect" xml:space="preserve">
+    <value>Tətbiqlər (Direct)</value>
+  </data>
+  <data name="TbSettingsTunAppProxy" xml:space="preserve">
+    <value>Tətbiqlər (Proxy)</value>
+  </data>
+  <data name="TbSettingsTunAppBlock" xml:space="preserve">
+    <value>Tətbiqlər (Block)</value>
   </data>
 </root>

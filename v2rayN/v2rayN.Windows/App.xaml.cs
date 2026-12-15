@@ -49,6 +49,9 @@ public partial class App
             .WithWpf()
             .BuildApp();
 
+        DisplayRefreshRateHelper.Initialize();
+        SmoothScrollHelper.Initialize();
+
         base.OnStartup(e);
 
         var mainWindowViewModel = new MainWindowViewModel();

@@ -5840,5 +5840,29 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("XdriveService", resourceCulture);
             }
         }
+
+        public static string TbSettingsTunAppDirect {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppDirect", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppProxy {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppProxy", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppBlock {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppBlock", resourceCulture);
+            }
+        }
+
+        public static string TbSettingsTunAppTip {
+            get {
+                return ResourceManager.GetString("TbSettingsTunAppTip", resourceCulture);
+            }
+        }
     }
 }

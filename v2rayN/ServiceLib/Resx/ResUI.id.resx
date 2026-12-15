@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1826,5 +1826,17 @@ Tindakan "Ambil sertifikat" mungkin gagal jika sertifikat self-signed digunakan 
   </data>
   <data name="TransportPathTip6" xml:space="preserve">
     <value>Folder jarak jauh XDRIVE</value>
+  </data>
+  <data name="TbSettingsTunAppTip" xml:space="preserve">
+    <value>Satu per baris atau dipisahkan koma (jalur .exe, folder, atau nama proses).</value>
+  </data>
+  <data name="TbSettingsTunAppDirect" xml:space="preserve">
+    <value>Aplikasi (Direct)</value>
+  </data>
+  <data name="TbSettingsTunAppProxy" xml:space="preserve">
+    <value>Aplikasi (Proxy)</value>
+  </data>
+  <data name="TbSettingsTunAppBlock" xml:space="preserve">
+    <value>Aplikasi (Block)</value>
   </data>
 </root>

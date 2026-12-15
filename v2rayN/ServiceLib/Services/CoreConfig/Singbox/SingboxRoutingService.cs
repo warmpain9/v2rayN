@@ -230,6 +230,15 @@ public partial class CoreConfigSingboxService
                 }
             }
 
+            if (IsDirectIpv4Only())
+            {
+                _coreConfig.route.rules.Add(new()
+                {
+                    ip_version = 6,
+                    clash_mode = nameof(ERuleMode.Direct),
+                    action = "reject",
+                });
+            }
             _coreConfig.route.rules.Add(new()
             {
                 outbound = Global.DirectTag,
@@ -255,6 +264,11 @@ public partial class CoreConfigSingboxService
             if (_config.RoutingBasicItem.DomainStrategy == Global.IPOnDemand)
             {
                 _coreConfig.route.rules.Add(resolveRule);
+            }
+
+            if (context.IsTunEnabled)
+            {
+                GenTunAppRules();
             }
 
             var ipRules = new List<RulesItem>();
@@ -307,6 +321,94 @@ public partial class CoreConfigSingboxService
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
+        }
+    }
+
+    private bool IsDirectIpv4Only()
+    {
+        return context.RawDnsItem is not { Enabled: true }
+            && Utils.DomainStrategy4Sbox(context.SimpleDnsItem?.Strategy4Freedom) == "ipv4_only";
+    }
+
+    private List<string> BuildTunAppRegexes(List<string>? apps)
+    {
+        var processPathRegexes = new List<string>();
+        if (apps is not { Count: > 0 })
+        {
+            return processPathRegexes;
+        }
+
+        var ignoreCasePrefix = context.IsWindows ? "(?i)" : "";
+
+        foreach (var rawEntry in apps)
+        {
+            var entry = rawEntry?.Trim();
+            if (entry.IsNullOrEmpty())
+            {
+                continue;
+            }
+
+            if (entry.Contains('\\') || entry.Contains('/'))
+            {
+                var isExplicitDir = entry.EndsWith('\\') || entry.EndsWith('/');
+                var normalized = entry
+                    .Replace('/', Path.DirectorySeparatorChar)
+                    .Replace('\\', Path.DirectorySeparatorChar);
+
+                if (isExplicitDir || Directory.Exists(normalized))
+                {
+                    var trimmedDir = normalized.TrimEnd(Path.DirectorySeparatorChar);
+                    if (trimmedDir.IsNotEmpty())
+                    {
+                        processPathRegexes.Add($"{ignoreCasePrefix}^{Regex.Escape(trimmedDir + Path.DirectorySeparatorChar)}.*");
+                    }
+                }
+                else
+                {
+                    processPathRegexes.Add($"{ignoreCasePrefix}^{Regex.Escape(normalized)}$");
+                }
+            }
+            else
+            {
+                var escapedName = Regex.Escape(entry);
+                var suffix = context.IsWindows && !entry.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                    ? @"(\.exe)?"
+                    : "";
+                processPathRegexes.Add($@"{ignoreCasePrefix}(^|[\\/]){escapedName}{suffix}$");
+            }
+        }
+
+        return processPathRegexes;
+    }
+
+    private void GenTunAppRules()
+    {
+        AddTunAppRule(_config.TunModeItem.AppProxy, Global.ProxyTag, null);
+        AddTunAppRule(_config.TunModeItem.AppDirect, Global.DirectTag, null);
+        AddTunAppRule(_config.TunModeItem.AppBlock, null, "reject");
+    }
+
+    private void AddTunAppRule(List<string>? apps, string? outboundTag, string? action)
+    {
+        var processPathRegexes = BuildTunAppRegexes(apps);
+        if (processPathRegexes.Count > 0)
+        {
+            if (outboundTag == Global.DirectTag && IsDirectIpv4Only())
+            {
+                _coreConfig.route.rules.Add(new()
+                {
+                    ip_version = 6,
+                    action = "reject",
+                    process_path_regex = [.. processPathRegexes],
+                });
+            }
+
+            _coreConfig.route.rules.Add(new()
+            {
+                outbound = outboundTag,
+                action = action,
+                process_path_regex = processPathRegexes,
+            });
         }
     }
 
@@ -416,7 +518,7 @@ public partial class CoreConfigSingboxService
                 if (hasBaseCondition)
                 {
                     ApplyOutbound(baseRule, item.OutboundTag);
-                    rules.Add(baseRule);
+                    AddUserRouteRule(rules, baseRule);
                 }
                 return;
             }
@@ -428,13 +530,13 @@ public partial class CoreConfigSingboxService
                 {
                     MergeBaseCondition(condition, baseRule);
                     ApplyOutbound(condition, item.OutboundTag);
-                    rules.Add(condition);
+                    AddUserRouteRule(rules, condition);
                     return;
                 }
                 if (!hasBaseCondition)
                 {
                     ApplyOutbound(condition, item.OutboundTag);
-                    rules.Add(condition);
+                    AddUserRouteRule(rules, condition);
                     return;
                 }
             }
@@ -455,11 +557,40 @@ public partial class CoreConfigSingboxService
                 rules = subRules,
             };
             ApplyOutbound(logicalRule, item.OutboundTag);
-            rules.Add(logicalRule);
+            AddUserRouteRule(rules, logicalRule);
         }
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
+        }
+
+        void AddUserRouteRule(List<Rule4Sbox> targetRules, Rule4Sbox targetRule)
+        {
+            if (targetRule.outbound == Global.DirectTag && IsDirectIpv4Only() && targetRule.type != "logical" && targetRule.ip_is_private != true)
+            {
+                var isIpv4CidrOnly = targetRule.ip_cidr?.Count > 0
+                    && targetRule.geoip is null
+                    && targetRule.domain is null
+                    && targetRule.domain_suffix is null
+                    && targetRule.domain_keyword is null
+                    && targetRule.domain_regex is null
+                    && targetRule.geosite is null
+                    && targetRule.rule_set is null
+                    && targetRule.process_name is null
+                    && targetRule.process_path is null
+                    && targetRule.process_path_regex is null
+                    && !targetRule.ip_cidr.Any(c => c.Contains(':'));
+
+                if (!isIpv4CidrOnly)
+                {
+                    var rejectV6 = JsonUtils.DeepCopy(targetRule);
+                    rejectV6.outbound = null;
+                    rejectV6.action = "reject";
+                    rejectV6.ip_version = 6;
+                    targetRules.Add(rejectV6);
+                }
+            }
+            targetRules.Add(targetRule);
         }
     }
 
