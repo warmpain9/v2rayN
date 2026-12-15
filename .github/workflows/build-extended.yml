@@ -6,6 +6,7 @@ on:
     branches:
       - extended
     tags:
+      - '[0-9]*'
       - 'v*'
 
 permissions:
@@ -39,16 +40,25 @@ jobs:
             -p:DebugSymbols=false `
             -o publish-out
           Copy-Item publish-out/v2rayN.exe publish-out/v2rayN-extended-win-x64.exe
+          New-Item -ItemType Directory -Path publish-out/v2rayN-windows-64 -Force | Out-Null
+          Copy-Item publish-out/v2rayN.exe publish-out/v2rayN-windows-64/v2rayN.exe
+          Push-Location publish-out
+          7z a -tzip v2rayN-windows-64.zip v2rayN-windows-64
+          Pop-Location
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: v2rayN-extended-win-x64
-          path: publish-out/v2rayN-extended-win-x64.exe
+          path: |
+            publish-out/v2rayN-windows-64.zip
+            publish-out/v2rayN-extended-win-x64.exe
 
       - name: Create GitHub Release on tag
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: publish-out/v2rayN-extended-win-x64.exe
+          files: |
+            publish-out/v2rayN-windows-64.zip
+            publish-out/v2rayN-extended-win-x64.exe
           generate_release_notes: true
