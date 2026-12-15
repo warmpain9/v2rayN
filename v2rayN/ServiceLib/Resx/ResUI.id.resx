@@ -1839,4 +1839,10 @@ Tindakan "Ambil sertifikat" mungkin gagal jika sertifikat self-signed digunakan 
   <data name="TbSettingsTunAppBlock" xml:space="preserve">
     <value>Aplikasi (Block)</value>
   </data>
+  <data name="LvSendHwid" xml:space="preserve">
+    <value>Kirim HWID</value>
+  </data>
+  <data name="SubSendHwidTips" xml:space="preserve">
+    <value>Kirim otomatis header X-HWID, X-Device-OS, X-Ver-OS, dan X-Device-Model (dapat ditimpa melalui HTTP headers JSON).</value>
+  </data>
 </root>

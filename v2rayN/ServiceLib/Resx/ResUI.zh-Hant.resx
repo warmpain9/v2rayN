@@ -2059,4 +2059,10 @@
   <data name="TbSettingsTunAppBlock" xml:space="preserve">
     <value>應用程式 (Block)</value>
   </data>
+  <data name="LvSendHwid" xml:space="preserve">
+    <value>傳送 HWID</value>
+  </data>
+  <data name="SubSendHwidTips" xml:space="preserve">
+    <value>自動傳送 X-HWID、X-Device-OS、X-Ver-OS 與 X-Device-Model 標頭（可透過 HTTP headers JSON 覆蓋）。</value>
+  </data>
 </root>

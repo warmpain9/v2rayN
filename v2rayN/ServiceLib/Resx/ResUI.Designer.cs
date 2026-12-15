@@ -5864,5 +5864,17 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("TbSettingsTunAppTip", resourceCulture);
             }
         }
+
+        public static string LvSendHwid {
+            get {
+                return ResourceManager.GetString("LvSendHwid", resourceCulture);
+            }
+        }
+
+        public static string SubSendHwidTips {
+            get {
+                return ResourceManager.GetString("SubSendHwidTips", resourceCulture);
+            }
+        }
     }
 }

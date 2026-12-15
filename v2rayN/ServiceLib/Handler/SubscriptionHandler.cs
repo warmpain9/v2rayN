@@ -147,6 +147,11 @@ public class SubscriptionHandler(
                 throw new FormatException(ResUI.SubRequestHeadersInvalid);
             }
 
+            if (_item.SendHwid)
+            {
+                requestHeaders = HttpRequestHeadersHelper.MergeWithHwidHeaders(requestHeaders);
+            }
+
             var userAgent = _item.UserAgent.IsNullOrEmpty() ? Utils.GetVersion(false) : _item.UserAgent;
             //var proxyDownloadService = new DownloadService
             //{

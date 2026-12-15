@@ -2055,4 +2055,10 @@
   <data name="TbSettingsTunAppBlock" xml:space="preserve">
     <value>Приложения (Block)</value>
   </data>
+  <data name="LvSendHwid" xml:space="preserve">
+    <value>Отправлять HWID</value>
+  </data>
+  <data name="SubSendHwidTips" xml:space="preserve">
+    <value>Автоматически отправлять заголовки X-HWID, X-Device-OS, X-Ver-OS и X-Device-Model (переопределяются через HTTP headers JSON).</value>
+  </data>
 </root>

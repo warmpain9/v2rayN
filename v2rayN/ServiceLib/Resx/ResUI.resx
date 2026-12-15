@@ -2058,4 +2058,10 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="TbSettingsTunAppBlock" xml:space="preserve">
     <value>Apps (Block)</value>
   </data>
+  <data name="LvSendHwid" xml:space="preserve">
+    <value>Send HWID</value>
+  </data>
+  <data name="SubSendHwidTips" xml:space="preserve">
+    <value>Automatically send X-HWID, X-Device-OS, X-Ver-OS, and X-Device-Model headers (can be overridden by HTTP headers JSON).</value>
+  </data>
 </root>

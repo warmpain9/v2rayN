@@ -1815,4 +1815,10 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="TbSettingsTunAppBlock" xml:space="preserve">
     <value>Alkalmazások (Block)</value>
   </data>
+  <data name="LvSendHwid" xml:space="preserve">
+    <value>HWID küldése</value>
+  </data>
+  <data name="SubSendHwidTips" xml:space="preserve">
+    <value>Az X-HWID, X-Device-OS, X-Ver-OS és X-Device-Model fejlécek automatikus küldése (felülírható a HTTP headers JSON-ban).</value>
+  </data>
 </root>

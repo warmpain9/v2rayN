@@ -1998,4 +1998,10 @@
   <data name="TbSettingsTunAppBlock" xml:space="preserve">
     <value>التطبيقات (Block)</value>
   </data>
+  <data name="LvSendHwid" xml:space="preserve">
+    <value>إرسال HWID</value>
+  </data>
+  <data name="SubSendHwidTips" xml:space="preserve">
+    <value>إرسال ترويسات X-HWID وX-Device-OS وX-Ver-OS وX-Device-Model تلقائياً (يمكن تجاوزها عبر HTTP headers JSON).</value>
+  </data>
 </root>

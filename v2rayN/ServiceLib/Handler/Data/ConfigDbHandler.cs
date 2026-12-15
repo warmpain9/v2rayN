@@ -2061,6 +2061,7 @@ public static class ConfigDbHandler
             item.AutoUpdateInterval = subItem.AutoUpdateInterval;
             item.UserAgent = subItem.UserAgent;
             item.RequestHeaders = subItem.RequestHeaders;
+            item.SendHwid = subItem.SendHwid;
             item.Sort = subItem.Sort;
             item.Filter = subItem.Filter;
             item.UpdateTime = subItem.UpdateTime;
