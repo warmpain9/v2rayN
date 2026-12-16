@@ -66,6 +66,8 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     public ReactiveCommand<RxVoid, RxVoid> RegionalPresetRussiaCmd { get; }
 
+    public ReactiveCommand<RxVoid, RxVoid> RegionalPresetRussiaV2Cmd { get; }
+
     public ReactiveCommand<RxVoid, RxVoid> RegionalPresetIranCmd { get; }
 
     public ReactiveCommand<RxVoid, RxVoid> ReloadCmd { get; }
@@ -250,6 +252,11 @@ public partial class MainWindowViewModel : MyReactiveObject
         RegionalPresetRussiaCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await ApplyRegionalPreset(EPresetType.Russia);
+        });
+
+        RegionalPresetRussiaV2Cmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await ApplyRegionalPreset(EPresetType.RussiaV2);
         });
 
         RegionalPresetIranCmd = ReactiveCommand.CreateFromTask(async () =>
@@ -775,7 +782,10 @@ public partial class MainWindowViewModel : MyReactiveObject
     public async Task ApplyRegionalPreset(EPresetType type)
     {
         await ConfigDbHandler.ApplyRegionalPreset(type);
-        await ConfigDbHandler.InitRouting();
+        if (type != EPresetType.RussiaV2)
+        {
+            await ConfigDbHandler.InitRouting();
+        }
         RxSchedulers.MainThreadScheduler.Schedule(async () =>
         {
             await StatusBarViewModel.RefreshRoutingsMenu();

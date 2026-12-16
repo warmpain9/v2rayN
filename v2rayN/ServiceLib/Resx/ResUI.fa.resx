@@ -2004,4 +2004,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="SubSendHwidTips" xml:space="preserve">
     <value>ارسال خودکار هدرهای X-HWID، X-Device-OS، X-Ver-OS و X-Device-Model (قابل جایگزینی با HTTP headers JSON).</value>
   </data>
+  <data name="menuRegionalPresetsRussiaV2" xml:space="preserve">
+    <value>Russia v2</value>
+  </data>
 </root>

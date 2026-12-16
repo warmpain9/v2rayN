@@ -2004,4 +2004,7 @@
   <data name="SubSendHwidTips" xml:space="preserve">
     <value>إرسال ترويسات X-HWID وX-Device-OS وX-Ver-OS وX-Device-Model تلقائياً (يمكن تجاوزها عبر HTTP headers JSON).</value>
   </data>
+  <data name="menuRegionalPresetsRussiaV2" xml:space="preserve">
+    <value>Russia v2</value>
+  </data>
 </root>

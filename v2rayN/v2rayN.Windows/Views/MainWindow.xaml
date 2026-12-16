@@ -230,6 +230,10 @@
                                         Height="{StaticResource MenuItemHeight}"
                                         Header="{x:Static resx:ResUI.menuRegionalPresetsRussia}" />
                                     <MenuItem
+                                        x:Name="menuRegionalPresetsRussiaV2"
+                                        Height="{StaticResource MenuItemHeight}"
+                                        Header="{x:Static resx:ResUI.menuRegionalPresetsRussiaV2}" />
+                                    <MenuItem
                                         x:Name="menuRegionalPresetsIran"
                                         Height="{StaticResource MenuItemHeight}"
                                         Header="{x:Static resx:ResUI.menuRegionalPresetsIran}" />

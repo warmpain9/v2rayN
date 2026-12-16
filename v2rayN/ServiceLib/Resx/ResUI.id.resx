@@ -1845,4 +1845,7 @@ Tindakan "Ambil sertifikat" mungkin gagal jika sertifikat self-signed digunakan 
   <data name="SubSendHwidTips" xml:space="preserve">
     <value>Kirim otomatis header X-HWID, X-Device-OS, X-Ver-OS, dan X-Device-Model (dapat ditimpa melalui HTTP headers JSON).</value>
   </data>
+  <data name="menuRegionalPresetsRussiaV2" xml:space="preserve">
+    <value>Russia v2</value>
+  </data>
 </root>

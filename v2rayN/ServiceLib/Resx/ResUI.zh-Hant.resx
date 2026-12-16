@@ -2065,4 +2065,7 @@
   <data name="SubSendHwidTips" xml:space="preserve">
     <value>自動傳送 X-HWID、X-Device-OS、X-Ver-OS 與 X-Device-Model 標頭（可透過 HTTP headers JSON 覆蓋）。</value>
   </data>
+  <data name="menuRegionalPresetsRussiaV2" xml:space="preserve">
+    <value>俄羅斯 v2</value>
+  </data>
 </root>

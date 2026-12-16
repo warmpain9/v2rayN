@@ -2061,4 +2061,7 @@
   <data name="SubSendHwidTips" xml:space="preserve">
     <value>Автоматически отправлять заголовки X-HWID, X-Device-OS, X-Ver-OS и X-Device-Model (переопределяются через HTTP headers JSON).</value>
   </data>
+  <data name="menuRegionalPresetsRussiaV2" xml:space="preserve">
+    <value>Россия v2</value>
+  </data>
 </root>

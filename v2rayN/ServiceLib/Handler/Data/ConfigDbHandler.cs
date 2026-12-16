@@ -2803,9 +2803,192 @@ public static class ConfigDbHandler
                 await SaveDNSItems(xrayDnsIran);
                 await SaveDNSItems(singboxDnsIran);
                 break;
+
+            case EPresetType.RussiaV2:
+                CurrentConfig.RoutingBasicItem.GeoSourceUrl = Global.GeoFilesSources[1];
+                CurrentConfig.RoutingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[1];
+                CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl = "";
+                CurrentConfig.RoutingBasicItem.DomainStrategy = Global.IPIfNonMatch;
+                CurrentConfig.RoutingBasicItem.DomainStrategy4Singbox = "prefer_ipv4";
+
+                await SQLiteHelper.Instance.DeleteAllAsync<DNSItem>();
+                await InitBuiltinDNS();
+
+                CurrentConfig.SimpleDNSItem = new SimpleDNSItem
+                {
+                    UseSystemHosts = false,
+                    AddCommonHosts = true,
+                    FakeIP = false,
+                    GlobalFakeIp = true,
+                    FakeIPRange = Global.FakeIPRanges.First(),
+                    FakeIPv6 = false,
+                    FakeIPv6Range = "fc00::/18",
+                    BlockBindingQuery = true,
+                    BlockAAAAQuery = false,
+                    DirectDNS = "https://common.dot.dns.yandex.net/dns-query",
+                    RemoteDNS = "https://cloudflare-dns.com/dns-query",
+                    BootstrapDNS = "77.88.8.8",
+                    Strategy4Freedom = "UseIPv4",
+                    Strategy4Proxy = "UseIPv4v6",
+                    Strategy4ProxyDial = "",
+                    ServeStale = false,
+                    ParallelQuery = false,
+                    Hosts = "common.dot.dns.yandex.net 77.88.8.8 77.88.8.1\r\ncloudflare-dns.com 1.1.1.1 1.0.0.1",
+                    DirectExpectedIPs = "",
+                    EnableHappyEyeballs = false,
+                };
+
+                CurrentConfig.TunModeItem.IPv4Address = "100.64.0.1/30";
+                CurrentConfig.TunModeItem.IPv6Address = "fd00:1::1/126";
+                CurrentConfig.TunModeItem.RouteExcludeAddress =
+                [
+                    "127.0.0.0/8",
+                    "10.0.0.0/8",
+                    "172.16.0.0/12",
+                    "192.168.0.0/16",
+                    "169.254.0.0/16",
+                    "224.0.0.0/4",
+                    "255.255.255.255/32",
+                    "26.0.0.0/8",
+                    "::1/128",
+                    "fc00::/7",
+                    "fe80::/10",
+                    "ff00::/8",
+                ];
+                CurrentConfig.TunModeItem.AppDirect =
+                [
+                    "winws.exe",
+                    "winws2.exe",
+                    "goodbyedpi.exe",
+                    "ciadpi.exe",
+                    "RvControlSvc.exe",
+                    "steam.exe",
+                    "steamservice.exe",
+                    "steamwebhelper.exe",
+                    "faceitclient.exe",
+                    "faceitservice.exe",
+                    "cs2.exe",
+                    "csgo.exe",
+                    "dota2.exe",
+                    "vgc.exe",
+                    "vgtray.exe",
+                    "qbittorrent.exe",
+                    "utorrent.exe",
+                    "bittorrent.exe",
+                    "transmission-qt.exe",
+                ];
+
+                await ApplyRussiaV2Routing();
+                break;
         }
 
         return true;
+    }
+
+    private static async Task ApplyRussiaV2Routing()
+    {
+        var rules = new List<RulesItem>
+        {
+            new()
+            {
+                Id = Utils.GetGuid(false),
+                Enabled = true,
+                Remarks = "Block Ads & Telemetry",
+                OutboundTag = Global.BlockTag,
+                Domain = ["geosite:win-spy", "geosite:category-ads-all"],
+            },
+            new()
+            {
+                Id = Utils.GetGuid(false),
+                Enabled = true,
+                Remarks = "Direct Local & Private",
+                OutboundTag = Global.DirectTag,
+                Domain = ["geosite:private"],
+            },
+            new()
+            {
+                Id = Utils.GetGuid(false),
+                Enabled = true,
+                Remarks = "Direct Private IP",
+                OutboundTag = Global.DirectTag,
+                Ip = ["geoip:private"],
+            },
+            new()
+            {
+                Id = Utils.GetGuid(false),
+                Enabled = true,
+                Remarks = "Direct BitTorrent",
+                OutboundTag = Global.DirectTag,
+                Protocol = ["bittorrent"],
+            },
+            new()
+            {
+                Id = Utils.GetGuid(false),
+                Enabled = true,
+                Remarks = "Direct RU & Games",
+                OutboundTag = Global.DirectTag,
+                Domain =
+                [
+                    "geosite:ru-available-only-inside",
+                    "geosite:category-ru",
+                    "geosite:category-gov-ru",
+                    "geosite:microsoft",
+                    "geosite:steam",
+                    "geosite:faceit",
+                    "geosite:riot",
+                    "geosite:epicgames",
+                    "geosite:escapefromtarkov",
+                    "geosite:hoyoverse",
+                    "geosite:ea",
+                    "geosite:blizzard",
+                    "geosite:ubisoft",
+                    "geosite:wargaming",
+                    "geosite:activision",
+                ],
+            },
+            new()
+            {
+                Id = Utils.GetGuid(false),
+                Enabled = true,
+                Remarks = "Direct RU IP",
+                OutboundTag = Global.DirectTag,
+                Ip = ["geoip:ru"],
+            },
+            new()
+            {
+                Id = Utils.GetGuid(false),
+                Enabled = true,
+                Remarks = "Direct Yandex DNS",
+                OutboundTag = Global.DirectTag,
+                Ip = ["77.88.8.8", "77.88.8.1"],
+            },
+            new()
+            {
+                Id = Utils.GetGuid(false),
+                Enabled = true,
+                Remarks = "Proxy Cloudflare DNS",
+                OutboundTag = Global.ProxyTag,
+                Ip = ["1.1.1.1", "1.0.0.1"],
+            },
+        };
+
+        var existing = (await ConfigDbQuery.RoutingItems()).FirstOrDefault(r => r.Remarks == "Russia v2");
+        var routingItem = existing ?? new RoutingItem
+        {
+            Id = Utils.GetGuid(false),
+            Remarks = "Russia v2",
+            Sort = 0,
+        };
+        routingItem.Enabled = true;
+        routingItem.DomainStrategy = Global.IPIfNonMatch;
+        routingItem.DomainStrategy4Singbox = "prefer_ipv4";
+        routingItem.FinalOutboundTag = Global.ProxyTag;
+        routingItem.RuleVersion = RoutingItem.CurrentRuleVersion;
+        routingItem.RuleSet = JsonUtils.Serialize(rules, false);
+        routingItem.RuleNum = rules.Count;
+
+        await SaveRoutingItem(routingItem);
+        await SetDefaultRouting(routingItem);
     }
 
     #endregion Regional Presets

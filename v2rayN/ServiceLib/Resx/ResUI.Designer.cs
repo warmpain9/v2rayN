@@ -5876,5 +5876,11 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SubSendHwidTips", resourceCulture);
             }
         }
+
+        public static string menuRegionalPresetsRussiaV2 {
+            get {
+                return ResourceManager.GetString("menuRegionalPresetsRussiaV2", resourceCulture);
+            }
+        }
     }
 }

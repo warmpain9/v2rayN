@@ -1950,4 +1950,7 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
   <data name="SubSendHwidTips" xml:space="preserve">
     <value>X-HWID, X-Device-OS, X-Ver-OS və X-Device-Model başlıqlarını avtomatik göndər (HTTP headers JSON ilə əvəzlənə bilər).</value>
   </data>
+  <data name="menuRegionalPresetsRussiaV2" xml:space="preserve">
+    <value>Russia v2</value>
+  </data>
 </root>
