@@ -31,10 +31,21 @@ jobs:
       - name: Run Tests
         run: dotnet run --project v2rayN/ServiceLib.Tests/ServiceLib.Tests.csproj -- --treenode-filter "/*/*/CoreConfigSingboxTunTests/*|/*/*/HttpRequestHeadersHelperTests/*"
 
-      - name: Publish Windows x64
+      - name: Publish Windows x64 with core-bin & sing-box-extended
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          New-Item -ItemType Directory -Path publish-out/v2rayN-windows-64 -Force | Out-Null
-          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r win-x64 --self-contained true -p:PublishTrimmed=true -o publish-out/v2rayN-windows-64
+          $ErrorActionPreference = "Stop"
+          $outDir = "publish-out/v2rayN-windows-64"
+          New-Item -ItemType Directory -Path publish-out -Force | Out-Null
+
+          # 1. Base cores & geo databases from v2rayN-core-bin
+          Invoke-WebRequest -Uri "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip" -OutFile "core-bin.zip"
+          7z x -y -opublish-out core-bin.zip | Out-Null
+          Remove-Item core-bin.zip -Force
+
+          # 2. Publish AmazTool & v2rayN.Windows
+          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=true -p:DebugType=none -p:DebugSymbols=false -o $outDir
           dotnet publish v2rayN/v2rayN.Windows/v2rayN.Windows.csproj `
             -c Release `
             -r win-x64 `
@@ -44,11 +55,35 @@ jobs:
             -p:EnableCompressionInSingleFile=true `
             -p:DebugType=none `
             -p:DebugSymbols=false `
-            -o publish-out/v2rayN-windows-64
-          Get-ChildItem publish-out/v2rayN-windows-64 -Filter "*.pdb" | Remove-Item -Force
-          Copy-Item publish-out/v2rayN-windows-64/v2rayN.exe publish-out/v2rayN-extended-win-x64.exe
+            -o $outDir
+          Get-ChildItem $outDir -Filter "*.pdb" | Remove-Item -Force
+
+          # 3. Replace sing-box.exe with latest shtorm-7/sing-box-extended
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "v2rayN-extended-ci" }
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/shtorm-7/sing-box-extended/releases/latest" -Headers $headers
+          $asset = $rel.assets | Where-Object { $_.name -like "*windows-amd64.zip" -and $_.name -notlike "*purego*" } | Select-Object -First 1
+          if (-not $asset) { throw "sing-box-extended windows-amd64.zip asset not found" }
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "sb-ext.zip"
+          New-Item -ItemType Directory -Path sb-tmp -Force | Out-Null
+          7z x -y -osb-tmp sb-ext.zip | Out-Null
+          $sbExe = Get-ChildItem sb-tmp -Recurse -Filter "sing-box.exe" | Select-Object -First 1
+          if (-not $sbExe) { throw "sing-box.exe not found inside archive" }
+          New-Item -ItemType Directory -Path "$outDir/bin/sing_box" -Force | Out-Null
+          Copy-Item $sbExe.FullName "$outDir/bin/sing_box/sing-box.exe" -Force
+          Remove-Item sb-tmp, sb-ext.zip -Recurse -Force
+
+          # 4. Verify bundle contents
+          foreach ($req in @("v2rayN.exe", "AmazTool.exe", "bin/sing_box/sing-box.exe", "bin/xray/xray.exe", "bin/geosite.dat", "bin/geoip.dat")) {
+            if (-not (Test-Path "$outDir/$req")) { throw "Missing required file: $outDir/$req" }
+          }
+          $sbVer = & "$outDir/bin/sing_box/sing-box.exe" version | Out-String
+          Write-Host $sbVer
+          if ($sbVer -notmatch "extended") { throw "sing-box.exe is not extended build!" }
+
+          # 5. Package zip & standalone exe
+          Copy-Item "$outDir/v2rayN.exe" "publish-out/v2rayN-extended-win-x64.exe"
           Push-Location publish-out
-          7z a -tzip v2rayN-windows-64.zip v2rayN-windows-64
+          7z a -tzip -mx=5 v2rayN-windows-64.zip v2rayN-windows-64 | Out-Null
           Pop-Location
 
       - name: Upload Windows artifact
@@ -76,13 +111,24 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Publish Linux ${{ matrix.arch }}
+      - name: Publish Linux ${{ matrix.arch }} with core-bin & sing-box-extended
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           ARCH_LABEL="${{ matrix.arch == 'x64' && '64' || 'arm64' }}"
+          SB_ARCH="${{ matrix.arch == 'x64' && 'amd64' || 'arm64' }}"
           OUT_DIR="publish-out/v2rayN-linux-${ARCH_LABEL}"
-          mkdir -p "$OUT_DIR"
-          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r "linux-${{ matrix.arch }}" --self-contained true -p:PublishTrimmed=true -o "$OUT_DIR"
+          mkdir -p publish-out
+
+          # 1. Base cores & geo databases
+          curl -fsSL -o core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-linux-${ARCH_LABEL}.zip"
+          unzip -q -o core-bin.zip -d publish-out
+          rm -f core-bin.zip
+
+          # 2. Publish AmazTool & v2rayN.Desktop
+          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r "linux-${{ matrix.arch }}" --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=true -p:DebugType=none -p:DebugSymbols=false -o "$OUT_DIR"
           dotnet publish v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj \
             -c Release \
             -r "linux-${{ matrix.arch }}" \
@@ -94,6 +140,30 @@ jobs:
             -p:DebugSymbols=false \
             -o "$OUT_DIR"
           find "$OUT_DIR" -type f \( -name '*.pdb' -o -name '*.dbg' -o -name '*.debug' \) -delete
+
+          # 3. Replace sing-box with latest shtorm-7/sing-box-extended
+          SB_URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/shtorm-7/sing-box-extended/releases/latest" \
+            | jq -r --arg arch "$SB_ARCH" '.assets[] | select(.name | test("linux-" + $arch + "\\.tar\\.gz$")) | .browser_download_url' | head -n1)
+          test -n "$SB_URL"
+          curl -fsSL -o sb-ext.tar.gz "$SB_URL"
+          mkdir -p sb-tmp "$OUT_DIR/bin/sing_box"
+          tar -xzf sb-ext.tar.gz -C sb-tmp
+          SB_BIN=$(find sb-tmp -type f -name 'sing-box' | head -n1)
+          test -f "$SB_BIN"
+          cp -f "$SB_BIN" "$OUT_DIR/bin/sing_box/sing-box"
+          rm -rf sb-tmp sb-ext.tar.gz
+
+          chmod +x "$OUT_DIR/v2rayN" "$OUT_DIR/AmazTool" "$OUT_DIR/bin/sing_box/sing-box" "$OUT_DIR/bin/xray/xray" || true
+          [ -f "$OUT_DIR/bin/mihomo/mihomo" ] && chmod +x "$OUT_DIR/bin/mihomo/mihomo" || true
+
+          # 4. Verify bundle contents
+          for req in v2rayN AmazTool bin/sing_box/sing-box bin/xray/xray bin/geosite.dat bin/geoip.dat; do
+            test -f "$OUT_DIR/$req"
+          done
+          if [ "${{ matrix.arch }}" = "x64" ]; then
+            "$OUT_DIR/bin/sing_box/sing-box" version | grep -qi extended
+          fi
+
           cd publish-out
           zip -r -q "v2rayN-linux-${ARCH_LABEL}.zip" "v2rayN-linux-${ARCH_LABEL}"
 
@@ -120,13 +190,24 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Publish macOS ${{ matrix.arch }}
+      - name: Publish macOS ${{ matrix.arch }} with core-bin & sing-box-extended
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           ARCH_LABEL="${{ matrix.arch == 'x64' && '64' || 'arm64' }}"
+          SB_ARCH="${{ matrix.arch == 'x64' && 'amd64' || 'arm64' }}"
           OUT_DIR="publish-out/v2rayN-macos-${ARCH_LABEL}"
-          mkdir -p "$OUT_DIR"
-          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r "osx-${{ matrix.arch }}" --self-contained true -p:PublishTrimmed=true -o "$OUT_DIR"
+          mkdir -p publish-out
+
+          # 1. Base cores & geo databases
+          curl -fsSL -o core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-macos-${ARCH_LABEL}.zip"
+          unzip -q -o core-bin.zip -d publish-out
+          rm -f core-bin.zip
+
+          # 2. Publish AmazTool & v2rayN.Desktop
+          dotnet publish v2rayN/AmazTool/AmazTool.csproj -c Release -r "osx-${{ matrix.arch }}" --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=true -p:DebugType=none -p:DebugSymbols=false -o "$OUT_DIR"
           dotnet publish v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj \
             -c Release \
             -r "osx-${{ matrix.arch }}" \
@@ -139,6 +220,27 @@ jobs:
             -o "$OUT_DIR"
           find "$OUT_DIR" -type f -name '*.pdb' -delete
           find "$OUT_DIR" -name '*.dSYM' -exec rm -rf {} +
+
+          # 3. Replace sing-box with latest shtorm-7/sing-box-extended
+          SB_URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/shtorm-7/sing-box-extended/releases/latest" \
+            | jq -r --arg arch "$SB_ARCH" '.assets[] | select(.name | test("darwin-" + $arch + "\\.tar\\.gz$")) | .browser_download_url' | head -n1)
+          test -n "$SB_URL"
+          curl -fsSL -o sb-ext.tar.gz "$SB_URL"
+          mkdir -p sb-tmp "$OUT_DIR/bin/sing_box"
+          tar -xzf sb-ext.tar.gz -C sb-tmp
+          SB_BIN=$(find sb-tmp -type f -name 'sing-box' | head -n1)
+          test -f "$SB_BIN"
+          cp -f "$SB_BIN" "$OUT_DIR/bin/sing_box/sing-box"
+          rm -rf sb-tmp sb-ext.tar.gz
+
+          chmod +x "$OUT_DIR/v2rayN" "$OUT_DIR/AmazTool" "$OUT_DIR/bin/sing_box/sing-box" "$OUT_DIR/bin/xray/xray" || true
+          [ -f "$OUT_DIR/bin/mihomo/mihomo" ] && chmod +x "$OUT_DIR/bin/mihomo/mihomo" || true
+
+          # 4. Verify bundle contents
+          for req in v2rayN AmazTool bin/sing_box/sing-box bin/xray/xray bin/geosite.dat bin/geoip.dat; do
+            test -f "$OUT_DIR/$req"
+          done
+
           cd publish-out
           zip -r -q "v2rayN-macos-${ARCH_LABEL}.zip" "v2rayN-macos-${ARCH_LABEL}"
 
